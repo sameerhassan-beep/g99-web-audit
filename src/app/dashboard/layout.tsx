@@ -1,6 +1,7 @@
 import { Sidebar } from '@/components/Sidebar';
 import { TopHeader } from '@/components/TopHeader';
 import { DataMigrator } from '@/components/DataMigrator';
+import { TedSessionGuard } from '@/components/TedSessionGuard';
 
 export default function DashboardLayout({
   children,
@@ -22,6 +23,7 @@ export default function DashboardLayout({
       </div>
       
       <DataMigrator />
+      <TedSessionGuard />
     </div>
   );
 }
