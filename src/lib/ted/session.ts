@@ -5,9 +5,10 @@ export interface CroSessionClaims {
   exp: number;
 }
 
-// Refreshed well before this by TedSessionGuard's ~3 minute silent-check ticks (and by any
-// successful ted-exchange call), so this only ever bites as a backstop — e.g. the tab was closed
-// and reopened after TED logged the user out, and no refresh ran in the meantime.
+// CRO's own session lifetime — independent of TED. There is deliberately no background refresh
+// tied to TED's session state (TED logging out must NOT log CRO out — SSO is for login only, not
+// single logout), so this is the actual time a user gets before CRO requires them to reconfirm via
+// "Continue with TED" (which itself needs no second TED login if TED is still signed in).
 const SESSION_TTL_SECONDS = 20 * 60;
 
 // Web Crypto (not Node's `crypto` module) on purpose: this file is imported by middleware, which

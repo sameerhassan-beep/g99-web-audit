@@ -7,9 +7,11 @@ import { signCroSession } from '@/lib/ted/session';
 import { CRO_SESSION_COOKIE } from '@/lib/ted/constants';
 
 /**
- * Redeems a TED SSO ticket and issues CRO's own session cookie — used both for the initial TED ->
- * CRO login handoff (GET, `ted_sso` in the query string) and for the periodic silent re-sync from
- * TedSessionGuard's hidden iframe (POST, ticket in the body).
+ * Redeems a TED SSO ticket and issues CRO's own session cookie — the TED -> CRO login handoff.
+ * TED is the identity provider for LOGIN only: once this exchange succeeds, CRO owns its session
+ * independently (own secret, own expiry, own logout) — there is no ongoing link back to TED's
+ * session state. TED logging out later has no effect on an already-issued cro_session, and this
+ * route is never polled or re-invoked outside of a fresh login.
  *
  * TED's ticket, verified with our own crypto below, is the ONLY thing that gates access — mirrors
  * website-build-tool's verify-ticket-then-issue-own-credential pattern exactly. Supabase Auth is
@@ -68,7 +70,8 @@ async function syncSupabaseSession(claims: TedTicketClaims): Promise<void> {
   }
 }
 
-// Initial login handoff: TED redirects the browser here with ?ted_sso=<ticket>.
+// TED redirects the browser here with ?ted_sso=<ticket> — on the initial "Continue with TED"
+// login, and on the "already signed into TED" auto-reconfirm bounce from TED's own login page.
 export async function GET(req: NextRequest) {
   const ticket = req.nextUrl.searchParams.get('ted_sso');
   const { error } = await exchange(ticket);
@@ -82,14 +85,4 @@ export async function GET(req: NextRequest) {
   url.pathname = '/dashboard';
   url.search = '';
   return NextResponse.redirect(url);
-}
-
-// Periodic silent re-sync: TedSessionGuard POSTs the ticket it got back from TED's hidden iframe.
-export async function POST(req: NextRequest) {
-  const body = await req.json().catch(() => null);
-  const { error } = await exchange(body?.ticket ?? null);
-  if (error) {
-    return NextResponse.json({ ok: false, error }, { status: 401 });
-  }
-  return NextResponse.json({ ok: true });
 }

@@ -19,6 +19,7 @@ interface Profile {
 export function ProfileMenu() {
   const router = useRouter();
   const [profile, setProfile] = useState<Profile | null>(null);
+  const [photoFailed, setPhotoFailed] = useState(false);
   const [open, setOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement | null>(null);
 
@@ -77,13 +78,14 @@ export function ProfileMenu() {
           open ? 'border-indigo-500' : 'border-slate-200 hover:bg-slate-50'
         }`}
       >
-        {profile?.photo ? (
+        {profile?.photo && !photoFailed ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
             src={profile.photo}
             alt=""
             referrerPolicy="no-referrer"
             className="w-7 h-7 rounded-full object-cover"
+            onError={() => setPhotoFailed(true)}
           />
         ) : (
           <span className="w-7 h-7 rounded-full bg-gradient-to-br from-indigo-500 to-pink-500 text-white text-xs font-bold flex items-center justify-center">
