@@ -9,10 +9,18 @@ import { NextRequest, NextResponse } from 'next/server';
 import fs from 'fs';
 import path from 'path';
 import { fetchPSI } from '@/lib/psi';
+import { cookies } from 'next/headers';
+import { CRO_SESSION_COOKIE } from '@/lib/ted/constants';
+import { verifyCroSession } from '@/lib/ted/session';
 
 export const maxDuration = 300; // Allow max duration for scraping
 
 export async function POST(req: NextRequest) {
+  const session = await verifyCroSession((await cookies()).get(CRO_SESSION_COOKIE)?.value);
+  if (!session) {
+    return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
+  }
+
   let scraper: WebsiteScraper | null = null;
   const { url, resumeState = {}, clarityApiToken } = await req.json();
 

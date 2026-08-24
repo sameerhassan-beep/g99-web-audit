@@ -9,6 +9,8 @@ services:
         sync: false
       - key: NEXT_PUBLIC_SUPABASE_ANON_KEY
         sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
       - key: GOOGLE_GEMINI_API_KEY
         sync: false
       - key: QSTASH_TOKEN
@@ -24,4 +26,10 @@ services:
       - key: STRIPE_WEBHOOK_SECRET
         sync: false
       - key: NEXT_PUBLIC_APP_URL
+        sync: false
+      - key: NEXT_PUBLIC_TED_BASE_URL
+        sync: false
+      - key: TED_SSO_SECRET
+        sync: false
+      - key: CRO_SESSION_SECRET
         sync: false
